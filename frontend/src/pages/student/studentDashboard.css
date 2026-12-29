@@ -1,0 +1,49 @@
+.student-dashboard { display: flex; flex-direction: column; gap: 1.25rem; }
+.student-page-heading { display: flex; justify-content: space-between; align-items: flex-end; gap: 1rem; }
+.student-page-heading > div:first-child > span { color: var(--primary); font-size: .72rem; font-weight: 800; letter-spacing: .12em; }
+.student-page-heading h1 { margin: .15rem 0; font-size: 1.75rem; }
+.student-page-heading p { color: var(--text-muted); }
+.student-date { display: flex; align-items: center; gap: .55rem; padding: .65rem .85rem; border: 1px solid var(--border-glass); border-radius: 8px; background: rgba(255,255,255,.72); color: var(--text-muted); font-size: .86rem; }
+.student-profile-card, .student-panel { background: rgba(255,255,255,.88); border: 1px solid var(--border-glass); border-radius: 14px; box-shadow: 0 8px 26px rgba(63,74,67,.07); }
+.student-profile-title { display: flex; align-items: center; gap: .75rem; padding: 1.15rem 1.3rem; border-bottom: 1px solid var(--border-glass); }
+.student-profile-title > span:first-child { width: 42px; height: 42px; display: grid; place-items: center; border-radius: 10px; color: white; background: linear-gradient(135deg,var(--primary),var(--primary-light)); }
+.student-profile-title h2, .student-panel-heading h2 { font-size: 1.05rem; }
+.student-profile-title p, .student-panel-heading p { margin-top: .12rem; color: var(--text-muted); font-size: .8rem; }
+.student-status { margin-left: auto; padding: .35rem .7rem; border-radius: 999px; background: var(--success-light) !important; color: var(--success) !important; font-size: .75rem; font-weight: 700; }
+.student-profile-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); }
+.student-profile-grid > div { display: grid; grid-template-columns: minmax(130px,.8fr) 1.3fr; min-height: 58px; border-bottom: 1px solid rgba(55,78,70,.1); }
+.student-profile-grid > div:nth-child(odd) { border-right: 1px solid rgba(55,78,70,.1); }
+.student-profile-grid dt, .student-profile-grid dd { display: flex; align-items: center; padding: .85rem 1rem; }
+.student-profile-grid dt { background: rgba(0,121,107,.045); color: var(--text-muted); font-size: .84rem; font-weight: 650; }
+.student-profile-grid dd { color: var(--text); font-size: .9rem; font-weight: 600; overflow-wrap: anywhere; }
+.student-dues-card { position: relative; display: grid; grid-template-columns: 1.1fr 1fr auto; align-items: center; gap: 1.5rem; padding: 1.3rem 1.4rem; overflow: hidden; border: 1px solid rgba(181,138,69,.28); border-radius: 14px; background: linear-gradient(120deg,rgba(255,253,247,.98),rgba(209,173,105,.13)); box-shadow: 0 8px 24px rgba(135,101,47,.08); }
+.student-dues-card::before { content: ''; position: absolute; inset: 0 auto 0 0; width: 5px; background: var(--accent); }
+.student-dues-main { display: flex; align-items: center; gap: .9rem; }
+.student-dues-icon { width: 48px; height: 48px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 12px; background: rgba(181,138,69,.14); color: var(--accent-dark); }
+.student-dues-main small, .student-dues-metrics small { display: block; color: var(--text-muted); font-size: .75rem; }
+.student-dues-main strong { display: block; margin: .1rem 0; color: var(--accent-dark); font-size: 1.55rem; }
+.student-dues-main p { color: var(--text-muted); font-size: .78rem; }
+.student-dues-metrics { display: grid; grid-template-columns: repeat(3,1fr); gap: .7rem; }
+.student-dues-metrics > div { padding: .65rem .75rem; border-left: 1px solid rgba(181,138,69,.2); }
+.student-dues-metrics strong { display: block; margin-top: .2rem; font-size: .9rem; }
+.student-text-link, .student-panel-heading a { display: inline-flex; align-items: center; gap: .3rem; color: var(--primary); font-size: .8rem; font-weight: 700; text-decoration: none; white-space: nowrap; }
+.student-summary-grid { display: grid; grid-template-columns: repeat(4,minmax(0,1fr)); gap: 1rem; }
+.student-summary-grid article { display: flex; align-items: center; gap: .8rem; padding: 1rem; background: rgba(255,255,255,.86); border: 1px solid var(--border-glass); border-radius: 12px; }
+.student-summary-grid article > span { width: 42px; height: 42px; flex: 0 0 auto; display: grid; place-items: center; border-radius: 10px; }
+.student-summary-grid .green { color: var(--success); background: var(--success-light); }.student-summary-grid .gold { color: var(--accent); background: rgba(181,138,69,.12); }.student-summary-grid .blue { color: var(--info); background: rgba(59,130,246,.1); }.student-summary-grid .purple { color: #7c5cbf; background: rgba(124,92,191,.1); }
+.student-summary-grid small { display: block; color: var(--text-muted); font-size: .72rem; }.student-summary-grid strong { display: block; font-size: 1.25rem; }.student-summary-grid p { color: var(--text-muted); font-size: .7rem; }
+.student-analytics-grid { display: grid; grid-template-columns: minmax(0,1.65fr) minmax(300px,.85fr); gap: 1.25rem; }
+.student-bottom-grid { display: grid; grid-template-columns: repeat(2,minmax(0,1fr)); gap: 1.25rem; }
+.student-panel { min-width: 0; padding: 1.2rem; }
+.student-panel-heading { display: flex; justify-content: space-between; align-items: flex-start; gap: .75rem; margin-bottom: 1rem; }
+.student-chart { height: 280px; }.student-doughnut { height: 230px; }.student-empty { width: 100%; min-height: 110px; display: grid; place-items: center; padding: 1.5rem; color: var(--text-muted); text-align: center; font-size: .85rem; }
+.student-attendance-counts { display: flex; justify-content: center; gap: 1rem; padding-top: .75rem; border-top: 1px solid rgba(55,78,70,.1); }
+.student-attendance-counts span { display: flex; align-items: center; gap: .35rem; color: var(--text-muted); font-size: .76rem; }.student-attendance-counts svg { width: 15px; }.student-attendance-counts span:first-child svg { color: var(--success); }.student-attendance-counts span:last-child svg { color: var(--danger); }
+.student-result-list, .student-course-list, .student-compact-list { display: flex; flex-direction: column; }
+.student-result-list > div { display: grid; grid-template-columns: auto minmax(125px,1fr) minmax(120px,1fr) 45px; align-items: center; gap: .75rem; padding: .75rem 0; border-bottom: 1px solid rgba(55,78,70,.1); }
+.result-subject-icon { width: 36px; height: 36px; display: grid; place-items: center; border-radius: 9px; background: rgba(0,121,107,.09); color: var(--primary); }.student-result-list strong, .student-course-list strong, .student-compact-list strong { display: block; font-size: .84rem; }.student-result-list small, .student-course-list small, .student-compact-list small { display: block; color: var(--text-muted); font-size: .72rem; }.student-result-list b { text-align: right; color: var(--primary-dark); font-size: .85rem; }
+.result-progress, .student-course-list > div > span { height: 7px; overflow: hidden; border-radius: 999px; background: rgba(0,121,107,.09); }.result-progress i, .student-course-list i { display: block; height: 100%; border-radius: inherit; background: linear-gradient(90deg,var(--primary),var(--primary-light)); }
+.student-course-list > div { display: grid; grid-template-columns: 1fr auto; gap: .5rem; padding: .75rem 0; border-bottom: 1px solid rgba(55,78,70,.1); }.student-course-list > div > span { grid-column: 1/-1; }.student-course-list b { color: var(--primary); font-size: .82rem; }
+.student-compact-list > div { display: grid; grid-template-columns: auto 1fr auto; align-items: center; gap: .65rem; padding: .75rem 0; border-bottom: 1px solid rgba(55,78,70,.1); }.student-compact-list > div > span { width: 34px; height: 34px; display: grid; place-items: center; border-radius: 8px; background: rgba(181,138,69,.1); color: var(--accent-dark); }.student-compact-list time { display: flex; align-items: center; gap: .25rem; color: var(--text-muted); font-size: .72rem; }
+@media (max-width: 1050px) { .student-summary-grid { grid-template-columns: repeat(2,1fr); }.student-dues-card { grid-template-columns: 1fr; }.student-text-link { justify-self: start; }.student-analytics-grid { grid-template-columns: 1fr; } }
+@media (max-width: 700px) { .student-page-heading { align-items: flex-start; flex-direction: column; }.student-profile-grid, .student-bottom-grid { grid-template-columns: 1fr; }.student-profile-grid > div:nth-child(odd) { border-right: 0; }.student-profile-grid > div { grid-template-columns: 120px 1fr; }.student-dues-metrics { grid-template-columns: 1fr; }.student-dues-metrics > div { border-left: 0; border-top: 1px solid rgba(181,138,69,.2); }.student-summary-grid { grid-template-columns: 1fr; }.student-result-list > div { grid-template-columns: auto 1fr auto; }.result-progress { display: none; } }

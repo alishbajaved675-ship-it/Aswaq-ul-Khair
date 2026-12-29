@@ -1,0 +1,53 @@
+# Local secrets; retain configuration templates for fresh installations.
+.env
+.env.*
+!.env.example
+!.env.*.example
+*.pem
+*.key
+*.p12
+*.pfx
+.npmrc
+
+# Dependencies, build output and caches are recreated from source.
+node_modules/
+dist/
+coverage/
+.vite/
+.cache/
+__pycache__/
+*.pyc
+*.log
+
+# Runtime uploads may contain assignments, names and payment receipts.
+# The application creates these directories; the seed generates demo files.
+backend/uploads/
+backend/src/uploads/
+
+# Local database files and exports. Keep schema.sql and migrations tracked.
+database/my.ini
+database/data/
+database/backups/
+database/dumps/
+*.sql.gz
+*.ibd
+*.ibdata
+*.sqlite
+*.sqlite3
+*.db
+*.bak
+
+# Generated reports and temporary authoring files stay on this computer.
+/output/
+/tmp/
+*.zip
+*.rar
+*.7z
+
+# Editor and operating-system files.
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+Desktop.ini
+~$*

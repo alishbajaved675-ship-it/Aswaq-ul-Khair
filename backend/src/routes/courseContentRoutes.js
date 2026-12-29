@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { authenticate,allow } from "../middleware/auth.js";
+import { uploadCourseContent } from "../middleware/courseContentUpload.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import * as controller from "../controllers/courseContentController.js";
+const router=Router(); router.use(authenticate);
+router.get("/",allow("admin","teacher","student","parent"),asyncHandler(controller.list));
+router.post("/",allow("admin","teacher"),uploadCourseContent,asyncHandler(controller.create));
+router.get("/:id/file",allow("admin","teacher","student","parent"),asyncHandler(controller.download));
+router.delete("/:id",allow("admin","teacher"),asyncHandler(controller.remove));
+export default router;

@@ -1,0 +1,17 @@
+import { Router } from "express";
+import { authenticate, allow } from "../middleware/auth.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import * as c from "../controllers/feeController.js";
+import { uploadFeeProof } from "../middleware/feeProofUpload.js";
+const r = Router();
+r.use(authenticate);
+r.get("/", asyncHandler(c.list));
+r.get("/vouchers", allow("admin", "parent", "student"), asyncHandler(c.listVouchers));
+r.post("/vouchers", allow("admin"), asyncHandler(c.createVoucher));
+r.post("/vouchers/bulk", allow("admin"), asyncHandler(c.createBulkVouchers));
+r.post("/vouchers/:id/submit-payment", allow("parent"), uploadFeeProof, asyncHandler(c.submitPayment));
+r.get("/vouchers/:id/payment-proof", allow("admin"), asyncHandler(c.paymentProof));
+r.put("/vouchers/:id/review", allow("admin"), asyncHandler(c.reviewPayment));
+r.post("/", allow("admin"), asyncHandler(c.create));
+r.delete("/:id", allow("admin"), asyncHandler(c.remove));
+export default r;

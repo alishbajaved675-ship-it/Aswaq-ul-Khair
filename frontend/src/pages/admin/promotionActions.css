@@ -1,0 +1,16 @@
+.automatic-promotion-action {
+  display: grid;
+  gap: 0.45rem;
+  min-width: 170px;
+}
+
+.automatic-promotion-action > strong {
+  color: var(--primary-dark);
+  font-size: 0.75rem;
+}
+
+.automatic-promotion-action .btn {
+  width: 100%;
+  padding: 0.5rem 0.7rem;
+  font-size: 0.73rem;
+}

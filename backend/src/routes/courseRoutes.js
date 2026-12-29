@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { authenticate, allow } from "../middleware/auth.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import * as controller from "../controllers/courseController.js";
+const router = Router();
+router.use(authenticate);
+router.get("/", asyncHandler(controller.list));
+router.post("/", allow("admin"), asyncHandler(controller.create));
+router.put("/:id", allow("admin"), asyncHandler(controller.update));
+router.delete("/:id", allow("admin"), asyncHandler(controller.remove));
+export default router;

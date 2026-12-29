@@ -1,0 +1,43 @@
+{
+  "name": "aswaq-ul-khair-backend",
+  "version": "1.0.0",
+  "private": true,
+  "type": "module",
+  "scripts": {
+    "dev": "node --watch server.js",
+    "start": "node server.js",
+    "test": "node --test test/app.test.js",
+    "test:live": "node test/live-smoke.js",
+    "db:seed": "node src/scripts/seed.js",
+    "db:migrate:assignments": "node src/scripts/migrateAssignmentFiles.js",
+    "db:migrate:in-kind": "node src/scripts/migrateInKindDonations.js",
+    "db:migrate:zakat": "node src/scripts/migrateZakatProfiles.js",
+    "db:migrate:fees": "node src/scripts/migrateFeeVouchers.js",
+    "db:migrate:course-progress": "node src/scripts/migrateCourseProgress.js",
+    "db:migrate:course-content": "node src/scripts/migrateCourseContent.js"
+    ,"db:migrate:donation-dates": "node src/scripts/migrateDonationConfirmationDates.js",
+    "db:migrate:student-services": "node src/scripts/migrateStudentPortalServices.js",
+    "db:migrate:class-subjects": "node src/scripts/migrateClassSubjects.js",
+    "db:finalize:academics": "node src/scripts/finalizeStudentAcademics.js",
+    "db:migrate:scholarships": "node src/scripts/enhanceScholarships.js"
+    ,"db:migrate:results": "node src/scripts/migrateResultAssessments.js"
+  },
+  "engines": {
+    "node": ">=20"
+  },
+  "dependencies": {
+    "bcryptjs": "^3.0.2",
+    "cors": "^2.8.5",
+    "dotenv": "^17.2.2",
+    "express": "^5.1.0",
+    "express-rate-limit": "^8.1.0",
+    "helmet": "^8.1.0",
+    "jsonwebtoken": "^9.0.2",
+    "multer": "^2.5.0",
+    "mysql2": "^3.14.5",
+    "zod": "^4.1.5"
+  },
+  "devDependencies": {
+    "prettier": "^3.9.9"
+  }
+}

@@ -1,0 +1,11 @@
+import { Router } from "express";
+import { authenticate, allow } from "../middleware/auth.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import * as c from "../controllers/timetableController.js";
+const r = Router();
+r.use(authenticate);
+r.get("/", asyncHandler(c.list));
+r.post("/", allow("admin", "teacher"), asyncHandler(c.create));
+r.put("/:id", allow("admin", "teacher"), asyncHandler(c.update));
+r.delete("/:id", allow("admin", "teacher"), asyncHandler(c.remove));
+export default r;

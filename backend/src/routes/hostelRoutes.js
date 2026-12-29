@@ -1,0 +1,10 @@
+import { Router } from "express";
+import { authenticate, allow } from "../middleware/auth.js";
+import { asyncHandler } from "../utils/asyncHandler.js";
+import * as c from "../controllers/hostelController.js";
+const r = Router();
+r.use(authenticate);
+r.get("/", asyncHandler(c.list));
+r.post("/", allow("admin"), asyncHandler(c.create));
+r.put("/:no", allow("admin"), asyncHandler(c.update));
+export default r;
