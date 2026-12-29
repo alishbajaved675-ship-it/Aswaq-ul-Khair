@@ -13,6 +13,15 @@ const studentDirectory = fileURLToPath(
 const contentDirectory = fileURLToPath(
   new URL("../../uploads/course-content/", import.meta.url),
 );
+const receiptDirectory = fileURLToPath(new URL("../../uploads/fee-proofs/", import.meta.url));
+const demoReceipt = `<svg xmlns="http://www.w3.org/2000/svg" width="800" height="420" viewBox="0 0 800 420">
+<rect width="800" height="420" fill="white"/>
+<text x="40" y="70" font-family="Arial" font-size="28">ASWAQ-UL-KHAIR</text>
+<text x="40" y="130" font-family="Arial" font-size="22">SAMPLE PAYMENT RECEIPT</text>
+<text x="40" y="190" font-family="Arial" font-size="18">Generated for local evaluation only.</text>
+<text x="40" y="240" font-family="Arial" font-size="18">This is not evidence of a real bank transaction.</text>
+<text x="40" y="300" font-family="Arial" font-size="18">See the linked voucher for the demo student and amount.</text>
+</svg>`;
 const teachers = [
   ["Ustad Ahmad Raza", "ahmadraza@aswaq.edu", "03001110001", "Hifz-ul-Quran"],
   ["Mufti Muhammad Usman", "muhammadusman@aswaq.edu", "03001110002", "Fiqh"],
@@ -191,6 +200,8 @@ const documentHtml = (title, owner, body) =>
 await mkdir(teacherDirectory, { recursive: true });
 await mkdir(studentDirectory, { recursive: true });
 await mkdir(contentDirectory, { recursive: true });
+await mkdir(receiptDirectory, { recursive: true });
+await writeFile(`${receiptDirectory}/seed-parent-receipt.svg`, demoReceipt, "utf8");
 for (let index = 0; index < assignments.length; index += 1) {
   const [title, , description] = assignments[index];
   await writeFile(
@@ -499,9 +510,9 @@ await withTransaction(async (connection) => {
       );
       await connection.execute(
         `UPDATE fee_payment_requests SET proof_stored_name='seed-parent-receipt.svg',
-         proof_original_name='parent-payment-receipt.svg',proof_mime_type='image/svg+xml',proof_size=2840
+         proof_original_name='parent-payment-receipt.svg',proof_mime_type='image/svg+xml',proof_size=?
          WHERE voucher_id=? AND transaction_reference=?`,
-        [voucher.id, transactionReference],
+        [Buffer.byteLength(demoReceipt), voucher.id, transactionReference],
       );
     }
   }

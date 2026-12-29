@@ -67,7 +67,7 @@ Use the credentials in [DEMO_ACCOUNTS.md](../DEMO_ACCOUNTS.md). Seeded accounts 
 
 Uploaded receipts and documents are excluded from Git. The app creates upload folders, and the seed generates its own demonstration documents. Existing local uploads are not deleted by these exclusions.
 
-The Windows `START_PROJECT.bat` launcher is included for the original local setup. It expects both `.env` files, checks port 3306 and runs the demo seed every time. Prefer the manual startup above when preserving evaluation changes or running on another computer.
+After the first-time setup, the Windows `START_PROJECT.bat` launcher starts both development servers. It expects both `.env` files, installs missing dependencies from the lockfiles, and checks the database using the configured host and port. It does not reseed or replace your data. Start MySQL before using it. The backend applies its runtime compatibility checks at startup.
 
 `database/start-mysql.vbs` and `OPEN_MYSQL_DATA.bat` contain paths for the original MySQL installation. They are optional helpers; use your own running MySQL service or Workbench on another computer. `database/my.ini` is intentionally local and excluded from Git.
 

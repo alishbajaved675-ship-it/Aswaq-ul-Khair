@@ -1,4 +1,5 @@
 import assert from "node:assert/strict";
+import { todayIso } from "../src/utils/validation.js";
 
 const base = process.env.API_URL || "http://127.0.0.1:5000/api";
 const accounts = {
@@ -53,13 +54,22 @@ assert.ok(adminStudents.length >= 1 && adminUsers.length >= 5 && courses.length 
 
 const teacherStudents = await request("/students", { token: tokens.teacher });
 assert.ok(teacherStudents.length >= 1);
-const yesterday = new Date(Date.now() - 86400000).toISOString().slice(0, 10);
+const studentRows = await request("/students", { token: tokens.student });
+const testStudent = studentRows[0];
+assert.ok(testStudent && teacherStudents.some((student) => student.id === testStudent.id));
+const assignedCourses = await request("/courses", { token: tokens.teacher });
+const assignedCourse = assignedCourses.find((course) => course.name === testStudent.class);
+assert.ok(assignedCourse?.subjects.length, "Demo teacher must teach the demo student's class");
+const subject = assignedCourse.subjects[0];
+const today = todayIso();
+const yesterday = new Date(new Date(`${today}T12:00:00Z`).getTime() - 86400000).toISOString().slice(0, 10);
 await request("/attendance", {
   token: tokens.teacher,
   method: "POST",
   expected: 422,
   body: {
     class: `Past-date smoke class ${Date.now()}`,
+    subject,
     date: yesterday,
     records: [{ id: teacherStudents[0].id, status: "present" }],
   },
@@ -69,9 +79,10 @@ await request("/attendance", {
   method: "POST",
   expected: 201,
   body: {
-    class: teacherStudents[0].class,
-    date: new Date().toISOString().slice(0, 10),
-    records: [{ id: teacherStudents[0].id, status: "present" }],
+    class: assignedCourse.name,
+    subject,
+    date: today,
+    records: [{ id: testStudent.id, status: "present" }],
   },
 });
 const note = await request("/notes", {
@@ -129,6 +140,7 @@ const assignmentSuffix = Date.now();
 const pastAssignmentForm = new FormData();
 pastAssignmentForm.append("title", `Past assignment ${assignmentSuffix}`);
 pastAssignmentForm.append("subject", "Validation Test");
+pastAssignmentForm.append("courseId", assignedCourse.id);
 pastAssignmentForm.append("description", "This past due date must be rejected.");
 pastAssignmentForm.append("dueDate", yesterday);
 await request("/assignments", {
@@ -139,7 +151,8 @@ await request("/assignments", {
 });
 const assignmentForm = new FormData();
 assignmentForm.append("title", `File upload smoke test ${assignmentSuffix}`);
-assignmentForm.append("subject", "Computer Studies");
+assignmentForm.append("subject", subject);
+assignmentForm.append("courseId", assignedCourse.id);
 assignmentForm.append("description", "Temporary assignment used to verify file uploads.");
 assignmentForm.append(
   "dueDate",
@@ -277,4 +290,87 @@ await request(`/courses/${course.id}`, { token: tokens.admin, method: "DELETE", 
 
 await request("/users", { token: tokens.donor, expected: 403 });
 
-console.log("Live MySQL/API smoke test passed for admin, teacher, parent, student and donor.");
+
+// Fresh-install coverage: every dataset used by each portal must load.
+const commonReads = ["/students", "/courses", "/attendance", "/results", "/assignments",
+  "/timetables", "/hostel-rooms", "/announcements", "/notes", "/donations/needs"];
+for (const role of Object.keys(tokens)) {
+  for (const path of commonReads) await request(path, { token: tokens[role] });
+}
+for (const role of ["admin", "teacher", "student", "parent"])
+  for (const path of ["/course-content", "/course-progress"])
+    await request(path, { token: tokens[role] });
+for (const role of ["admin", "student", "parent"])
+  for (const path of ["/fees", "/fees/vouchers"])
+    await request(path, { token: tokens[role] });
+for (const path of ["/academic-sessions", "/academic-sessions/progressions",
+  "/academic-sessions/promotions", "/academic-sessions/graduates", "/settings"])
+  await request(path, { token: tokens.admin });
+for (const path of ["/student-services/date-sheet", "/student-services/scholarships",
+  "/student-services/scholarship-programs", "/students/me/siblings"])
+  await request(path, { token: tokens.student });
+
+// Check that teacher attendance reaches exactly the linked student and parent.
+for (const role of ["student", "parent"]) {
+  const records = await request("/attendance", { token: tokens[role] });
+  assert.ok(records.some((item) => item.date === today && item.class === assignedCourse.name &&
+    item.subject === subject && item.records.some((record) => record.id === testStudent.id &&
+      record.status === "present")), role + " must see the saved attendance");
+}
+const studentTimetable = await request("/timetables", { token: tokens.student });
+const teacherTimetable = await request("/timetables", { token: tokens.teacher });
+for (const item of studentTimetable.filter((row) => row.subject === subject))
+  assert.ok(teacherTimetable.some((row) => row.id === item.id && row.time === item.time &&
+    row.room === item.room), "Teacher and student must share timetable entries");
+
+// Generated demo files must exist in a fresh clone; no private uploads are needed.
+const materials = await request("/course-content", { token: tokens.student });
+assert.ok(materials.length);
+for (const material of materials) {
+  const file = await request(material.downloadUrl, { token: tokens.student, raw: true });
+  assert.ok((await file.arrayBuffer()).byteLength > 0);
+}
+const demoAssignments = await request("/assignments", { token: tokens.student });
+for (const assignment of demoAssignments) {
+  if (assignment.attachmentUrl)
+    await request(assignment.attachmentUrl, { token: tokens.student, raw: true });
+  for (const submission of assignment.submissions)
+    await request(submission.downloadUrl, { token: tokens.student, raw: true });
+}
+const vouchers = await request("/fees/vouchers", { token: tokens.admin });
+for (const voucher of vouchers.filter((item) => item.proofAvailable))
+  await request(`/fees/vouchers/${voucher.id}/payment-proof`, { token: tokens.admin, raw: true });
+
+// Verify the actual parent-uploaded bytes survive review and approval.
+const payable = (await request("/fees/vouchers", { token: tokens.parent }))
+  .find((item) => ["Unpaid", "Overdue", "Rejected"].includes(item.status));
+assert.ok(payable, "The demo parent needs an unpaid voucher for the fee workflow");
+const proofText = "%PDF-1.4\nLocal evaluation payment proof\n%%EOF";
+const submitProof = async () => {
+  const form = new FormData();
+  form.append("paymentMethod", "Bank Transfer");
+  form.append("transactionReference", `TEST-${Date.now()}`);
+  form.append("proof", new Blob([proofText], { type: "application/pdf" }), "test-proof.pdf");
+  return request(`/fees/vouchers/${payable.id}/submit-payment`,
+    { token: tokens.parent, method: "POST", body: form, expected: 201 });
+};
+await submitProof();
+const proof = await request(`/fees/vouchers/${payable.id}/payment-proof`,
+  { token: tokens.admin, raw: true });
+assert.equal(await proof.text(), proofText);
+await request(`/fees/vouchers/${payable.id}/payment-proof`,
+  { token: tokens.donor, expected: 403 });
+await request(`/fees/vouchers/${payable.id}/review`, {
+  token: tokens.admin, method: "PUT",
+  body: { decision: "Rejected", reviewNote: "Test rejection: please attach a clearer receipt." },
+});
+const feeNotices = await request("/announcements", { token: tokens.parent });
+assert.ok(feeNotices.some((item) => JSON.stringify(item).includes("Test rejection")));
+await submitProof();
+await request(`/fees/vouchers/${payable.id}/review`, {
+  token: tokens.admin, method: "PUT", body: { decision: "Verified" },
+});
+const paidVouchers = await request("/fees/vouchers", { token: tokens.parent });
+assert.equal(paidVouchers.find((item) => item.id === payable.id).status, "Paid");
+
+console.log("Live MySQL/API smoke test passed for all five roles, portal datasets, linked attendance, timetable, demo files and fee receipt review.");

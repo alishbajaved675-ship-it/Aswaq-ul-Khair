@@ -148,7 +148,7 @@ Controllers validate request bodies with Zod, SQL uses placeholders, errors have
 
 Configuration examples are included; real `.env` files, database runtime files, uploaded documents, receipts, generated reports, caches and dependency folders are excluded. Demo credentials are intentionally documented for local evaluation. Actual uploads and database records remain on the original machine. Fresh installations use the SQL schema and sample seed data.
 
-The Windows launcher runs the seed on each launch and includes machine-specific MySQL helpers. Follow `documentation/SETUP.md` for a portable installation that preserves subsequent evaluation changes.
+The Windows launcher checks the configured database and starts the application without reseeding. Optional MySQL helpers target the original computer. Follow `documentation/SETUP.md` for the first-time installation.
 
 ## Verification
 
@@ -161,7 +161,11 @@ cd ../frontend
 npm run build
 ```
 
-The backend unit tests cover health routing, RBAC rejection and safe user serialization. The live test performs real MySQL/API workflows and may modify records; use a disposable evaluation database. The commands listed here do not imply a fresh test run has been performed.
+The backend unit tests cover health routing, RBAC rejection and safe user serialization. The live test performs real MySQL/API workflows and modifies records; use a disposable evaluation database. Seed a fresh evaluation database before the live test, which includes approving a demo fee voucher.
+
+A fresh GitHub clone was checked on Windows with Node.js 24.16.0 and a separate MySQL 8.4.7 database. Dependency installation, all 11 backend tests, frontend lint and the production build passed. The live API check passed for all five roles, including linked attendance, matching timetable entries, assignment uploads and downloads, generated course documents, and parent receipt submission, rejection notification and approval. These checks cover the tested paths; evaluators must still configure their own database and environment files as described in [SETUP.md](documentation/SETUP.md).
+
+An automated Chrome check also signed into each role and opened 67 portal routes without JavaScript errors or failed HTTP responses. This checks page loading, not every possible form interaction.
 
 ## Migration note
 
